@@ -1,6 +1,6 @@
 # TODO more contents in README...
 
-This is from template for my new projects.
+This project is in a very early state of work. And quick documentation and guides for its systems will be added in the future. 
 
 #### License
 
