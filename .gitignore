@@ -16,3 +16,13 @@ target
 
 /target/
 /Cargo.lock
+
+**/target/
+
+**/.DS_Store
+
+*/.DS_Store
+
+/target
+
+*/target
