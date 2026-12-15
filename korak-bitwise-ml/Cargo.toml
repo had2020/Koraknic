@@ -1,7 +1,0 @@
-[package]
-name = "korak-bitwise-ml"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]
-shared-prng = { path = "../shared-prng" }

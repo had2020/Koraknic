@@ -1,4 +1,4 @@
-use shared_abi::{RunnerStates, VMState, VMType};
+use crate::shared_abi::{RunnerStates, VMState, VMType};
 use std::net::{Ipv4Addr, SocketAddrV4};
 
 pub struct WorkSession {

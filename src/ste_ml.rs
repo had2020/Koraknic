@@ -1,4 +1,4 @@
-use shared_prng::{splitmix64, xorshift64};
+use crate::shared_prng::{splitmix64, xorshift64};
 use std::alloc::{Layout, alloc, handle_alloc_error};
 use std::fs::File;
 use std::io::{BufReader, BufWriter, Read, Result, Write};
