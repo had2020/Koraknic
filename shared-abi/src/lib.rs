@@ -2,7 +2,7 @@
 pub enum VMType {
     OneInsturctionArenaCycler = 0b0000_0000_0000_1111,
     OneInstructionRegCycler = 0b0000_0000_1111_0000,
-    LimitedStack = 0b0000_1111_0000_0000,
+    WASM = 0b0000_1111_0000_0000,
     MISC = 0b1111_0000_0000_0000,
 }
 
@@ -65,8 +65,8 @@ mod tests {
     #[test]
     fn test_set_and_get_stack_unsupported_state() {
         let mut runner = RunnerStates::new();
-        runner.set_vm_state(VMType::LimitedStack, VMState::Unsupported);
-        let state = runner.get_vm_state(VMType::LimitedStack);
+        runner.set_vm_state(VMType::WASM, VMState::Unsupported);
+        let state = runner.get_vm_state(VMType::WASM);
         assert_eq!(state, VMState::Unsupported);
     }
 
@@ -74,7 +74,7 @@ mod tests {
     fn test_type_isolation() {
         let mut runner = RunnerStates::new();
         runner.set_vm_state(VMType::MISC, VMState::Full);
-        assert_eq!(runner.get_vm_state(VMType::LimitedStack), VMState::Offline);
+        assert_eq!(runner.get_vm_state(VMType::WASM), VMState::Offline);
     }
 
     #[test]
