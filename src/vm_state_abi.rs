@@ -1,7 +1,7 @@
 #[repr(u16)]
 pub enum VMType {
-    OneInsturctionArenaCycler = 0b0000_0000_0000_1111,
-    OneInstructionRegCycler = 0b0000_0000_1111_0000,
+    Zipper = 0b0000_0000_0000_1111,
+    Unknown = 0b0000_0000_1111_0000,
     WASM = 0b0000_1111_0000_0000,
     MISC = 0b1111_0000_0000_0000,
 }
@@ -80,20 +80,14 @@ mod tests {
     #[test]
     fn test_set_and_get_reg_cycler_empty() {
         let mut runner = RunnerStates::new();
-        runner.set_vm_state(VMType::OneInstructionRegCycler, VMState::Empty);
-        assert_eq!(
-            runner.get_vm_state(VMType::OneInstructionRegCycler),
-            VMState::Empty
-        );
+        runner.set_vm_state(VMType::Unknown, VMState::Empty);
+        assert_eq!(runner.get_vm_state(VMType::Unknown), VMState::Empty);
     }
 
     #[test]
     fn test_set_and_get_arena_cycler_running() {
         let mut runner = RunnerStates::new();
-        runner.set_vm_state(VMType::OneInsturctionArenaCycler, VMState::Running);
-        assert_eq!(
-            runner.get_vm_state(VMType::OneInsturctionArenaCycler),
-            VMState::Running
-        );
+        runner.set_vm_state(VMType::Zipper, VMState::Running);
+        assert_eq!(runner.get_vm_state(VMType::Zipper), VMState::Running);
     }
 }
