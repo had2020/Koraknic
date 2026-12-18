@@ -22,11 +22,11 @@ constant register operations
 6 SHR
 7 POPCNT
 8 REV
-9 RELU (If y greator than x then y else 0 )
+9 THR (If y greator than x then y else 0 )
 10 ADD
 11 TAPEOP
-[bit 1 set or jmp, bit 2 inc or dec on jmp]
-12 Nothing 
+[bit 1 set or jmp, bit 2 inc or dec on jmp, bit 3 Load, bit 4 Set  ]
+12 Nothing/RELU_threshold 
 13 Nothing
 14 Nothing
 15 Nothing
