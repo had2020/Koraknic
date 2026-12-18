@@ -7,8 +7,8 @@ pub fn run(
     rhs_inst_start: *const u64,
     lhs_inst_end: *const u64,
     lhs_data_start: *const u64,
-    rhs_data_end: *const u64,
-) {
+    //rhs_data_end: *const u64, programmer error if passed
+) -> [u64; 16] {
     let mut regs = [0_u64; 16];
     unsafe {
         let mut pc: *mut u64 = rhs_inst_start.clone().cast_mut();
@@ -55,13 +55,15 @@ pub fn run(
             // REV
             regs[8] = regs[arg_reg0 as usize].reverse_bits();
             // THR
-            let target = regs[12];
-            let diff = regs[arg_reg0 as usize] ^ target;
-            let is_nonzero = (diff | diff.wrapping_neg()) >> 63;
-            let mask = is_nonzero.wrapping_sub(1);
-            regs[9] = target & mask;
-            // ADD
-            regs[10] = regs[arg_reg0 as usize].wrapping_add(regs[10]);
+            let x = regs[arg_reg0 as usize];
+            let y = regs[12];
+            let mask = (y > x) as u64;
+            regs[9] = y & mask.wrapping_neg();
+            // ADD/SUB
+            let add_part = regs[arg_reg0 as usize]
+                .wrapping_add(regs[10] & 0b1111_1111_1111_1111_1111_1111_1111_1111);
+            let sub_part = regs[arg_reg0 as usize].wrapping_sub((regs[10] & 0b1111_1111_1111_1111_1111_1111_1111_1111_0000_0000_0000_0000_0000_0000_0000_0000) >> 32 );
+            regs[10] = add_part | (sub_part << 32);
             // TAPEOP
             let load_flag = regs[11] & 0b1;
             let save_flag = (regs[11] & 0b10) >> 1;
@@ -202,4 +204,5 @@ pub fn run(
             pc = pc.add(1);
         }
     }
+    return regs;
 }

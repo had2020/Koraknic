@@ -7,4 +7,5 @@ pub mod shared_prng;
 pub mod unix_manager;
 pub mod unix_worker;
 pub mod vm_state_abi;
+pub mod zipper_assmbler;
 pub mod zipper_vm;
