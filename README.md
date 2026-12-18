@@ -20,7 +20,7 @@ constant register operations
 4 XOR
 5 SHL
 6 SHR
-7 POPCNT
+7 PCNT (POPCNT)
 8 REV
 9 THR (If y greator than x then y else 0 )
 10 ADD/SUB

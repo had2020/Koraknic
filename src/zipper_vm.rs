@@ -50,7 +50,7 @@ pub fn run(
             regs[5] = regs[5].wrapping_shl(regs[arg_reg0 as usize] as u32);
             // SHR
             regs[6] = regs[6].wrapping_shr(regs[arg_reg0 as usize] as u32);
-            // POPCNT
+            // PCNT
             regs[7] = regs[arg_reg0 as usize].count_ones() as u64;
             // REV
             regs[8] = regs[arg_reg0 as usize].reverse_bits();
