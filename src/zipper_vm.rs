@@ -14,32 +14,26 @@ pub fn run(
         let mut pc: *mut u64 = rhs_inst_start.clone().cast_mut();
         let mut tape_ptr: *mut u64 = lhs_data_start.clone().cast_mut();
         while pc.addr() >= lhs_inst_end.addr() {
+            let group: u64 = pc.read();
             // decode inst 0
-            let dest_reg0 = pc.read() & 0b1111;
-            let arg_reg0 = (pc.read() & 0b0000_1111) << 4;
-            let literal0 = (pc.read() & 0b0000_0000_1111_1111) << 8;
+            let dest_reg0 = (group >> 0) & 0b1111;
+            let arg_reg0 = (group >> 4) & 0b1111;
+            let literal0 = (group >> 8) & 0b1111_1111;
 
             // decode inst 1
-            let dest_reg1 = (pc.read() & 0b0000_0000_0000_0000_1111) << 16;
-            let arg_reg1 = (pc.read() & 0b0000_0000_0000_0000_0000_1111) << 20;
-            let literal1 = (pc.read() & 0b0000_0000_0000_0000_0000_0000_1111_1111) << 24;
+            let dest_reg1 = (group >> 16) & 0b1111;
+            let arg_reg1 = (group >> 20) & 0b1111;
+            let literal1 = (group >> 24) & 0b1111_1111;
 
             // decode inst 2
-            let dest_reg2 = (pc.read() & 0b0000_0000_0000_0000_0000_0000_0000_0000_1111) << 32;
-            let arg_reg2 = (pc.read() & 0b0000_0000_0000_0000_0000_0000_0000_0000_0000_1111) << 36;
-            let literal2 =
-                (pc.read() & 0b0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_1111_1111) << 40;
+            let dest_reg2 = (group >> 32) & 0b1111;
+            let arg_reg2 = (group >> 36) & 0b1111;
+            let literal2 = (group >> 40) & 0b1111_1111;
 
             // decode inst 3
-            let dest_reg3 = (pc.read()
-                & 0b0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_1111)
-                << 48;
-            let arg_reg3 = (pc.read()
-                & 0b0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_1111)
-                << 52;
-            let literal3 = (pc.read()
-                & 0b0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_0000_1111_1111)
-                << 56;
+            let dest_reg3 = (group >> 48) & 0b1111;
+            let arg_reg3 = (group >> 52) & 0b1111;
+            let literal3 = (group >> 56) & 0b1111_1111;
 
             // execute inst 0
             // XNOR
@@ -53,18 +47,20 @@ pub fn run(
             // XOR
             regs[4] = regs[4] ^ regs[arg_reg0 as usize];
             // SHL
-            regs[5] = regs[5].unchecked_shl(regs[arg_reg0 as usize] as u32);
+            regs[5] = regs[5].wrapping_shl(regs[arg_reg0 as usize] as u32);
             // SHR
-            regs[6] = regs[6].unchecked_shr(regs[arg_reg0 as usize] as u32);
+            regs[6] = regs[6].wrapping_shr(regs[arg_reg0 as usize] as u32);
             // POPCNT
             regs[7] = regs[arg_reg0 as usize].count_ones() as u64;
             // REV
             regs[8] = regs[arg_reg0 as usize].reverse_bits();
             // THR
-            let matches = (!(regs[12] ^ regs[arg_reg0 as usize])).count_ones();
-            let passed = matches & 0b1;
-            regs[9] = regs[arg_reg0 as usize] * (passed as u64);
+            let matches = (!(regs[12] ^ regs[arg_reg0 as usize])).count_ones() as u64;
+            let passed = (matches.wrapping_mul(u64::MAX)) & 0b1;
+            regs[9] = regs[arg_reg0 as usize].wrapping_mul(passed as u64);
             // ADD
+            regs[10] = regs[arg_reg0 as usize].wrapping_add(regs[10]);
+            // TAPEOP
 
             // MOV result to dest reg
             regs[dest_reg0 as usize] = regs[arg_reg0 as usize] | literal0;
