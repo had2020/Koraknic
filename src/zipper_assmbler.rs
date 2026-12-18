@@ -1,5 +1,7 @@
 use std::{fs::File, io::read_to_string};
 
+use crate::zipper_assmbler::ExpectTok::OPCODE;
+
 #[repr(u8)]
 enum Tok {
     XNOR,
@@ -54,26 +56,77 @@ pub fn parse_zipper_asm_file(filepath: &str) {
                 wbuf_ptr = 0;
             }
         } else {
-            line_cnt += 1;
-            println!("{:?}", word_buf); // DEBUG
-            match word_buf {
-                ['X', 'N', 'O', 'R'] => toks.push(Tok::XNOR),
-                ['A', 'N', 'D', ' '] => toks.push(Tok::AND),
-                ['O', 'R', ' ', ' '] => toks.push(Tok::OR),
-                ['N', 'O', 'T', ' '] => toks.push(Tok::NOT),
-                ['X', 'O', 'R', ' '] => toks.push(Tok::XOR),
-                ['S', 'H', 'L', ' '] => toks.push(Tok::SHL),
-                ['S', 'H', 'R', ' '] => toks.push(Tok::SHR),
-                ['P', 'C', 'N', 'T'] => toks.push(Tok::POPCNT),
-                ['R', 'E', 'V', ' '] => toks.push(Tok::REV),
-                ['T', 'H', 'R', ' '] => toks.push(Tok::THR),
-                ['A', 'D', 'D', ' '] => toks.push(Tok::ADD),
-                ['S', 'U', 'B', ' '] => toks.push(Tok::SUB),
-                ['L', 'O', 'A', 'D'] => toks.push(Tok::LOAD),
-                ['S', 'A', 'V', 'E'] => toks.push(Tok::SAVE),
-                ['M', 'O', 'V', ' '] => toks.push(Tok::MOV),
-                ['S', 'E', 'T', ' '] => toks.push(Tok::SET),
-                _ => {
+            match expected {
+                OPCODE => match word_buf {
+                    ['X', 'N', 'O', 'R'] => {
+                        toks.push(Tok::XNOR);
+                        expected = ExpectTok::REG
+                    }
+                    ['A', 'N', 'D', ' '] => {
+                        toks.push(Tok::AND);
+                        expected = ExpectTok::REG
+                    }
+                    ['O', 'R', ' ', ' '] => {
+                        toks.push(Tok::OR);
+                        expected = ExpectTok::REG
+                    }
+                    ['N', 'O', 'T', ' '] => {
+                        toks.push(Tok::NOT);
+                        expected = ExpectTok::REG
+                    }
+                    ['X', 'O', 'R', ' '] => {
+                        toks.push(Tok::XOR);
+                        expected = ExpectTok::REG
+                    }
+                    ['S', 'H', 'L', ' '] => {
+                        toks.push(Tok::SHL);
+                        expected = ExpectTok::REG
+                    }
+                    ['S', 'H', 'R', ' '] => {
+                        toks.push(Tok::SHR);
+                        expected = ExpectTok::REG
+                    }
+                    ['P', 'C', 'N', 'T'] => {
+                        toks.push(Tok::POPCNT);
+                        expected = ExpectTok::REG
+                    }
+                    ['R', 'E', 'V', ' '] => {
+                        toks.push(Tok::REV);
+                        expected = ExpectTok::REG
+                    }
+                    ['T', 'H', 'R', ' '] => {
+                        toks.push(Tok::THR);
+                        expected = ExpectTok::REG
+                    }
+                    ['A', 'D', 'D', ' '] => {
+                        toks.push(Tok::ADD);
+                        expected = ExpectTok::REG
+                    }
+                    ['S', 'U', 'B', ' '] => {
+                        toks.push(Tok::SUB);
+                        expected = ExpectTok::REG
+                    }
+                    ['L', 'O', 'A', 'D'] => {
+                        toks.push(Tok::LOAD);
+                        expected = ExpectTok::ADDR
+                    }
+                    ['S', 'A', 'V', 'E'] => {
+                        toks.push(Tok::SAVE);
+                        expected = ExpectTok::ADDR
+                    }
+                    ['M', 'O', 'V', ' '] => {
+                        toks.push(Tok::MOV);
+                        expected = ExpectTok::REG
+                    }
+                    ['S', 'E', 'T', ' '] => {
+                        toks.push(Tok::SET);
+                        expected = ExpectTok::Literal
+                    }
+                    _ => {
+                        panic!("Improper token line: {}, token: {:?}", line_cnt, word_buf);
+                    }
+                },
+                ExpectTok::REG => {
                     let mut acc = String::new();
                     for ch in word_buf {
                         if ch.is_numeric() {
@@ -84,14 +137,26 @@ pub fn parse_zipper_asm_file(filepath: &str) {
                                 line_cnt, word_buf
                             );
                         } else {
-                            let num = acc.parse().expect("Failed to parse register numerical");
+                            let num = acc.parse().expect(&format!(
+                                "Failed to parse register numerical line: {}, token: {:?}",
+                                line_cnt, word_buf,
+                            ));
+                            if toks[toks.len() - 1] == Tok::MOV {
+                                expected = 0;
+                            }
                             toks.push(Tok::REG { idx: num });
                             break;
                         }
                     }
-                    panic!("Improper token line: {}, token: {:?}", line_cnt, word_buf);
                 }
+                ExpectTok::ADDR => {}
+                ExpectTok::Binary => {}
+                ExpectTok::Literal => {}
             }
+
+            line_cnt += 1;
+            println!("{:?}", word_buf); // DEBUG
+
             word_buf = [' '; 4];
             wbuf_ptr = 0;
         }
