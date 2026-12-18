@@ -7,6 +7,37 @@ local testing
 cargo run --example local_test
 ```
 
+zipper vm
+
+OISC
+
+constant register operations
+
+0 XNOR
+1 AND
+2 OR
+3 NOT
+4 XOR
+5 SHL
+6 SHR
+7 POPCNT
+8 REV
+9 RELU (If y greator than x then y else 0 )
+10 ADD
+11 TAPEOP
+[bit 1 set or jmp, bit 2 inc or dec on jmp]
+12 Nothing 
+13 Nothing
+14 Nothing
+15 Nothing
+
+instruction is 16 bits
+4 bits per reg
+
+[dest reg 4bits]
+[arg0 reg 4bits]
+[literal ORed into dest after op 8bits]
+
 #### License
 
 <sup>
