@@ -23,12 +23,12 @@ constant register operations
 7 POPCNT
 8 REV
 9 THR (If y greator than x then y else 0 )
-10 ADD/SUB based off bit 0
-11 TAPEOP
-[bit 1 set or jmp, bit 2 inc or dec on jmp, bit 3 Load, bit 4 Set  ]
+10 ADD
+11 TAPEOP bits 
+[0: load flag, 1: save flag, 2: inc flag, 3: dec flag, rest: amt]
 12 Nothing/RELU_threshold 
-13 Nothing
-14 Nothing
+13 Nothing/LoadSpot
+14 Nothing/SaveSpot
 15 Nothing
 
 instruction is 16 bits

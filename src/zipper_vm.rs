@@ -55,15 +55,149 @@ pub fn run(
             // REV
             regs[8] = regs[arg_reg0 as usize].reverse_bits();
             // THR
-            let matches = (!(regs[12] ^ regs[arg_reg0 as usize])).count_ones() as u64;
-            let passed = (matches.wrapping_mul(u64::MAX)) & 0b1;
-            regs[9] = regs[arg_reg0 as usize].wrapping_mul(passed as u64);
+            let target = regs[12];
+            let diff = regs[arg_reg0 as usize] ^ target;
+            let is_nonzero = (diff | diff.wrapping_neg()) >> 63;
+            let mask = is_nonzero.wrapping_sub(1);
+            regs[9] = target & mask;
             // ADD
             regs[10] = regs[arg_reg0 as usize].wrapping_add(regs[10]);
             // TAPEOP
-
+            let load_flag = regs[11] & 0b1;
+            let save_flag = (regs[11] & 0b10) >> 1;
+            let inc_flag = (regs[11] & 0b100) >> 2;
+            let dec_flag = (regs[11] & 0b1000) >> 3;
+            let amt = regs[11] >> 5;
+            tape_ptr = tape_ptr.add((inc_flag * amt) as usize);
+            tape_ptr = tape_ptr.sub((dec_flag * amt) as usize);
+            regs[13] = (tape_ptr.read() * load_flag) | regs[13];
+            let before_write = tape_ptr.read();
+            tape_ptr.write((regs[14] * save_flag) | (before_write * !save_flag));
             // MOV result to dest reg
             regs[dest_reg0 as usize] = regs[arg_reg0 as usize] | literal0;
+
+            // execute inst 1
+            // XNOR
+            regs[0] = !(regs[0] ^ regs[arg_reg1 as usize]);
+            // AND
+            regs[1] = regs[1] & regs[arg_reg1 as usize];
+            // OR
+            regs[2] = regs[2] | regs[arg_reg1 as usize];
+            // NOT
+            regs[3] = !regs[arg_reg1 as usize];
+            // XOR
+            regs[4] = regs[4] ^ regs[arg_reg1 as usize];
+            // SHL
+            regs[5] = regs[5].wrapping_shl(regs[arg_reg1 as usize] as u32);
+            // SHR
+            regs[6] = regs[6].wrapping_shr(regs[arg_reg1 as usize] as u32);
+            // POPCNT
+            regs[7] = regs[arg_reg1 as usize].count_ones() as u64;
+            // REV
+            regs[8] = regs[arg_reg1 as usize].reverse_bits();
+            // THR
+            let target = regs[12];
+            let diff = regs[arg_reg1 as usize] ^ target;
+            let is_nonzero = (diff | diff.wrapping_neg()) >> 63;
+            let mask = is_nonzero.wrapping_sub(1);
+            regs[9] = target & mask;
+            // ADD
+            regs[10] = regs[arg_reg1 as usize].wrapping_add(regs[10]);
+            // TAPEOP
+            let load_flag = regs[11] & 0b1;
+            let save_flag = (regs[11] & 0b10) >> 1;
+            let inc_flag = (regs[11] & 0b100) >> 2;
+            let dec_flag = (regs[11] & 0b1000) >> 3;
+            let amt = regs[11] >> 5;
+            tape_ptr = tape_ptr.add((inc_flag * amt) as usize);
+            tape_ptr = tape_ptr.sub((dec_flag * amt) as usize);
+            regs[13] = (tape_ptr.read() * load_flag) | regs[13];
+            let before_write = tape_ptr.read();
+            tape_ptr.write((regs[14] * save_flag) | (before_write * !save_flag));
+            // MOV result to dest reg
+            regs[dest_reg1 as usize] = regs[arg_reg1 as usize] | literal1;
+
+            // execute inst 2
+            // XNOR
+            regs[0] = !(regs[0] ^ regs[arg_reg2 as usize]);
+            // AND
+            regs[1] = regs[1] & regs[arg_reg2 as usize];
+            // OR
+            regs[2] = regs[2] | regs[arg_reg2 as usize];
+            // NOT
+            regs[3] = !regs[arg_reg2 as usize];
+            // XOR
+            regs[4] = regs[4] ^ regs[arg_reg2 as usize];
+            // SHL
+            regs[5] = regs[5].wrapping_shl(regs[arg_reg2 as usize] as u32);
+            // SHR
+            regs[6] = regs[6].wrapping_shr(regs[arg_reg2 as usize] as u32);
+            // POPCNT
+            regs[7] = regs[arg_reg2 as usize].count_ones() as u64;
+            // REV
+            regs[8] = regs[arg_reg2 as usize].reverse_bits();
+            // THR
+            let target = regs[12];
+            let diff = regs[arg_reg2 as usize] ^ target;
+            let is_nonzero = (diff | diff.wrapping_neg()) >> 63;
+            let mask = is_nonzero.wrapping_sub(1);
+            regs[9] = target & mask;
+            // ADD
+            regs[10] = regs[arg_reg2 as usize].wrapping_add(regs[10]);
+            // TAPEOP
+            let load_flag = regs[11] & 0b1;
+            let save_flag = (regs[11] & 0b10) >> 1;
+            let inc_flag = (regs[11] & 0b100) >> 2;
+            let dec_flag = (regs[11] & 0b1000) >> 3;
+            let amt = regs[11] >> 5;
+            tape_ptr = tape_ptr.add((inc_flag * amt) as usize);
+            tape_ptr = tape_ptr.sub((dec_flag * amt) as usize);
+            regs[13] = (tape_ptr.read() * load_flag) | regs[13];
+            let before_write = tape_ptr.read();
+            tape_ptr.write((regs[14] * save_flag) | (before_write * !save_flag));
+            // MOV result to dest reg
+            regs[dest_reg2 as usize] = regs[arg_reg2 as usize] | literal2;
+
+            // execute inst 3
+            // XNOR
+            regs[0] = !(regs[0] ^ regs[arg_reg3 as usize]);
+            // AND
+            regs[1] = regs[1] & regs[arg_reg3 as usize];
+            // OR
+            regs[2] = regs[2] | regs[arg_reg3 as usize];
+            // NOT
+            regs[3] = !regs[arg_reg3 as usize];
+            // XOR
+            regs[4] = regs[4] ^ regs[arg_reg3 as usize];
+            // SHL
+            regs[5] = regs[5].wrapping_shl(regs[arg_reg3 as usize] as u32);
+            // SHR
+            regs[6] = regs[6].wrapping_shr(regs[arg_reg3 as usize] as u32);
+            // POPCNT
+            regs[7] = regs[arg_reg3 as usize].count_ones() as u64;
+            // REV
+            regs[8] = regs[arg_reg3 as usize].reverse_bits();
+            // THR
+            let target = regs[12];
+            let diff = regs[arg_reg3 as usize] ^ target;
+            let is_nonzero = (diff | diff.wrapping_neg()) >> 63;
+            let mask = is_nonzero.wrapping_sub(1);
+            regs[9] = target & mask;
+            // ADD
+            regs[10] = regs[arg_reg3 as usize].wrapping_add(regs[10]);
+            // TAPEOP
+            let load_flag = regs[11] & 0b1;
+            let save_flag = (regs[11] & 0b10) >> 1;
+            let inc_flag = (regs[11] & 0b100) >> 2;
+            let dec_flag = (regs[11] & 0b1000) >> 3;
+            let amt = regs[11] >> 5;
+            tape_ptr = tape_ptr.add((inc_flag * amt) as usize);
+            tape_ptr = tape_ptr.sub((dec_flag * amt) as usize);
+            regs[13] = (tape_ptr.read() * load_flag) | regs[13];
+            let before_write = tape_ptr.read();
+            tape_ptr.write((regs[14] * save_flag) | (before_write * !save_flag));
+            // MOV result to dest reg
+            regs[dest_reg3 as usize] = regs[arg_reg3 as usize] | literal3;
 
             pc = pc.add(1);
         }
