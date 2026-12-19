@@ -1,2 +1,3 @@
 XNOR 2
 AND 0
+MOV 2 4

@@ -2,6 +2,7 @@ use std::{fs::File, io::read_to_string};
 
 use crate::zipper_assmbler::ExpectTok::OPCODE;
 
+#[derive(PartialEq)]
 #[repr(u8)]
 enum Tok {
     XNOR,
@@ -142,7 +143,9 @@ pub fn parse_zipper_asm_file(filepath: &str) {
                                 line_cnt, word_buf,
                             ));
                             if toks[toks.len() - 1] == Tok::MOV {
-                                expected = 0;
+                                expected = ExpectTok::REG;
+                            } else {
+                                expected = ExpectTok::OPCODE;
                             }
                             toks.push(Tok::REG { idx: num });
                             break;
