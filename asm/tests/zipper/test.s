@@ -1,5 +1,8 @@
 XNOR 2
-AND 0
+AND 0 ; test comment ;
 MOV 2 4
 SET 14 67
 SET 15 0b 0101 0011 b0
+DEC 1
+INC
+LOAD
