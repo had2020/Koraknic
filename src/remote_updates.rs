@@ -14,6 +14,7 @@ pub enum CMP {
     FileUpdate,
 }
 
+/*
 pub fn dispatch_cmp(cmp: CMP, arg: String) {
     match cmp {
         ShellExec => {
@@ -29,3 +30,4 @@ pub fn dispatch_cmp(cmp: CMP, arg: String) {
         FileUpdate => {}
     }
 }
+*/
