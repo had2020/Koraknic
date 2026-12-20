@@ -34,3 +34,87 @@ pub fn get_lan_ip() -> Option<IpAddr> {
     socket.connect("8.8.8.8:80").ok()?;
     socket.local_addr().ok().map(|addr| addr.ip())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::net::TcpListener;
+
+    #[test]
+    fn test_send_recv_buffer_roundtrip() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+
+        // Spawn a server that reads the buffer and echoes it back
+        std::thread::spawn(move || {
+            let (mut client, _) = listener.accept().unwrap();
+            let received = recv_buffer(&mut client).unwrap();
+            send_buffer(&mut client, &received).unwrap();
+        });
+
+        let mut stream = TcpStream::connect(addr).unwrap();
+        send_buffer(&mut stream, b"hello").unwrap();
+        let result = recv_buffer(&mut stream).unwrap();
+        assert_eq!(result, b"hello");
+    }
+
+    #[test]
+    fn test_empty_buffer() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+
+        std::thread::spawn(move || {
+            let (mut client, _) = listener.accept().unwrap();
+            let received = recv_buffer(&mut client).unwrap();
+            send_buffer(&mut client, &received).unwrap();
+        });
+
+        let mut stream = TcpStream::connect(addr).unwrap();
+        send_buffer(&mut stream, &[]).unwrap();
+        let result = recv_buffer(&mut stream).unwrap();
+        assert_eq!(result, b"");
+    }
+
+    #[test]
+    fn test_large_buffer() {
+        let data: Vec<u8> = (0..1024).map(|i| (i % 256) as u8).collect();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+
+        std::thread::spawn(move || {
+            let (mut client, _) = listener.accept().unwrap();
+            let received = recv_buffer(&mut client).unwrap();
+            send_buffer(&mut client, &received).unwrap();
+        });
+
+        let mut stream = TcpStream::connect(addr).unwrap();
+        send_buffer(&mut stream, &data).unwrap();
+        let result = recv_buffer(&mut stream).unwrap();
+        assert_eq!(result, data);
+    }
+
+    #[test]
+    fn test_tcp_request_response_roundtrip() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+
+        std::thread::spawn(move || {
+            let (mut client, _) = listener.accept().unwrap();
+            let request = recv_buffer(&mut client).unwrap();
+            let response = format!("received: {}", String::from_utf8_lossy(&request))
+                .as_bytes()
+                .to_vec();
+            send_buffer(&mut client, &response).unwrap();
+        });
+
+        let result = tcp_request("127.0.0.1", addr.port(), b"test").unwrap();
+        assert!(String::from_utf8_lossy(&result).contains("received: test"));
+    }
+
+    #[test]
+    fn test_get_lan_ip() {
+        // get_lan_ip should return Some on a system with a network interface
+        let ip = get_lan_ip();
+        assert!(ip.is_some());
+    }
+}

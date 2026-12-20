@@ -1,3 +1,3 @@
-// TODO! use public private keys to verfiy remote commands
-// But also verfiy the instructions via hashing
-//  to prevent remote shell midman attacks.
+// TODO! use public private keys to verify remote commands
+// But also verify the instructions via hashing
+// to prevent remote shell man-in-the-middle attacks.
