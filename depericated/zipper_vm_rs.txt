@@ -36,6 +36,7 @@ pub fn run(
             let literal3 = (group >> 56) & 0b1111_1111;
 
             // execute inst 0
+            regs[dest_reg0 as usize] = regs[arg_reg0 as usize] | literal0;
             // XNOR
             regs[0] = !(regs[0] ^ regs[arg_reg0 as usize]);
             // AND
@@ -75,10 +76,9 @@ pub fn run(
             regs[13] = (tape_ptr.read() * load_flag) | regs[13];
             let before_write = tape_ptr.read();
             tape_ptr.write((regs[14] * save_flag) | (before_write * !save_flag));
-            // MOV result to dest reg
-            regs[dest_reg0 as usize] = regs[arg_reg0 as usize] | literal0;
 
             // execute inst 1
+            regs[dest_reg1 as usize] = regs[arg_reg1 as usize] | literal1;
             // XNOR
             regs[0] = !(regs[0] ^ regs[arg_reg1 as usize]);
             // AND
@@ -116,10 +116,9 @@ pub fn run(
             regs[13] = (tape_ptr.read() * load_flag) | regs[13];
             let before_write = tape_ptr.read();
             tape_ptr.write((regs[14] * save_flag) | (before_write * !save_flag));
-            // MOV result to dest reg
-            regs[dest_reg1 as usize] = regs[arg_reg1 as usize] | literal1;
 
             // execute inst 2
+            regs[dest_reg2 as usize] = regs[arg_reg2 as usize] | literal2;
             // XNOR
             regs[0] = !(regs[0] ^ regs[arg_reg2 as usize]);
             // AND
@@ -157,10 +156,9 @@ pub fn run(
             regs[13] = (tape_ptr.read() * load_flag) | regs[13];
             let before_write = tape_ptr.read();
             tape_ptr.write((regs[14] * save_flag) | (before_write * !save_flag));
-            // MOV result to dest reg
-            regs[dest_reg2 as usize] = regs[arg_reg2 as usize] | literal2;
 
             // execute inst 3
+            regs[dest_reg3 as usize] = regs[arg_reg3 as usize] | literal3;
             // XNOR
             regs[0] = !(regs[0] ^ regs[arg_reg3 as usize]);
             // AND
@@ -198,8 +196,6 @@ pub fn run(
             regs[13] = (tape_ptr.read() * load_flag) | regs[13];
             let before_write = tape_ptr.read();
             tape_ptr.write((regs[14] * save_flag) | (before_write * !save_flag));
-            // MOV result to dest reg
-            regs[dest_reg3 as usize] = regs[arg_reg3 as usize] | literal3;
 
             pc = pc.add(1);
         }

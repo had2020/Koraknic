@@ -19,8 +19,8 @@ enum Tok {
     SUB,
     LOAD,
     SAVE,
-    INC,
-    DEC,
+    INC {val: u64},
+    DEC {val: u64},
     LOOP { times: u64 },
     RET,
     MOV,
@@ -131,10 +131,13 @@ pub fn parse_zipper_asm_file(filepath: &str) {
                             expected = ExpectTok::REG
                         }
                         ['S', 'E', 'T', ' '] => expected = ExpectTok::REGTHANLITERAL,
-                        [';', ' ', ' ', ' '] => {
-                            expected = ExpectTok::EndComment;
-                        }
-                        [' ', ' ', ' ', ' '] => {}
+                        [';', ' ', ' ', ' '] => expected = ExpectTok::EndComment,
+                        ['I', 'N', 'C', ' '] => expected = ExpectTok::OPCODE,
+                        ['D', 'E', 'C', ' '] => expected = ExpectTok::
+                        //[' ', ' ', ' ', ' '] => {} I stopped because this assemble langauge might not
+                        // fit easily into such a assembler
+                        // While I could have finished this it would be a bad idea, since it would not be as efficent
+                        // and actually make good usage of the virtual machine.
                         _ => {
                             panic!("Improper token line: {}, token: {:?}", line_cnt, word_buf);
                         }

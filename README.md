@@ -7,36 +7,7 @@ local testing
 cargo run --example local_test
 ```
 
-zipper vm
 
-OISC
-
-constant register operations
-
-0 XNOR
-1 AND
-2 OR
-3 NOT
-4 XOR
-5 SHL
-6 SHR
-7 PCNT (POPCNT)
-8 REV
-9 THR (If y greator than x then y else 0 )
-10 ADD/SUB
-11 TAPEOP bits 
-[0: load flag, 1: save flag, 2: inc flag, 3: dec flag, rest: amt]
-12 Nothing/RELU_threshold 
-13 Nothing/LoadSpot
-14 Nothing/SaveSpot
-15 Nothing
-
-instruction is 16 bits
-4 bits per reg
-
-[dest reg 4bits]
-[arg0 reg 4bits]
-[literal ORed into dest after op 8bits]
 
 #### License
 
