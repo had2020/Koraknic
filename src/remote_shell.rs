@@ -8,11 +8,13 @@ use std::process::Command;
 /// # Arguments
 /// * `command` - The command to run (e.g., "cargo check" or "ls -a")
 ///
-/// # Example
+/// # Examples
 /// ```
-/// // Usage example:
-/// run_command("cargo check".to_string());
-/// run_command("ls -a".to_string());
+/// use Koraknic::remote_shell;
+///
+/// // Example: run a simple command
+/// remote_shell::run_command("echo hello".to_string());
+/// println!("Done");
 /// ```
 pub fn run_command(command: String) {
     // Split the command by whitespace to get the executable and arguments
@@ -26,13 +28,11 @@ pub fn run_command(command: String) {
     let executable = parts[0];
     let args: Vec<&str> = parts[1..].to_vec();
 
-    // Execute the command and capture output
     let output = Command::new(executable)
         .args(&args)
         .output()
         .expect("Failed to execute command");
 
-    // Print the output if there's any
     if !output.stdout.is_empty() {
         println!("stdout: {}", String::from_utf8_lossy(&output.stdout));
     }
@@ -41,7 +41,6 @@ pub fn run_command(command: String) {
         eprintln!("stderr: {}", String::from_utf8_lossy(&output.stderr));
     }
 
-    // Print the exit status
     println!("exit_status: {}", output.status);
 }
 
@@ -78,5 +77,43 @@ pub fn run_command_with_result(command: String) -> Result<String, String> {
         Ok(String::from_utf8_lossy(&output.stdout).to_string())
     } else {
         Err(String::from_utf8_lossy(&output.stderr).to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_run_command_with_result_empty_string() {
+        // Test that an empty command string returns an error
+        let result = run_command_with_result("".to_string());
+        assert!(result.is_err());
+        assert_eq!(result.unwrap_err(), "Empty command");
+    }
+
+    #[test]
+    fn test_run_command_with_result_simple_command() {
+        // Test that a simple command like "ls" returns Ok
+        let result = run_command_with_result("ls".to_string());
+        assert!(result.is_ok());
+        assert!(!result.unwrap().is_empty());
+    }
+
+    #[test]
+    fn test_run_command_with_result_ls_a() {
+        // Test that "ls -a" returns Ok
+        let result = run_command_with_result("ls -a".to_string());
+        assert!(result.is_ok());
+        assert!(!result.unwrap().is_empty());
+    }
+
+    #[test]
+    fn test_run_command_with_result_cargo_version() {
+        // Test that "cargo --version" returns Ok
+        let result = run_command_with_result("cargo --version".to_string());
+        assert!(result.is_ok());
+        let output = result.unwrap();
+        assert!(output.contains("cargo"));
     }
 }
