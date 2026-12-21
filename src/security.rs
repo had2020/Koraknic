@@ -1,3 +1,6 @@
-// TODO! use public private keys to verify remote commands
-// But also verify the instructions via hashing
-// to prevent remote shell man-in-the-middle attacks.
+use ed25519_dalek::SigningKey;
+
+pub fn generate_new_signing_key() -> SigningKey {
+    let mut csprng = rand::rng();
+    SigningKey::generate(&mut csprng)
+}
