@@ -7,8 +7,7 @@ edition = "2024"
 rand = { version = "0.10.5" }
 rand_core = "0.10.1"
 ed25519-dalek = { version = "3.0.0", features = ["rand_core"] }
-#sha2 = "0.11.3"
-#wgpu = "31.0.1"
+wgpu = "31.0.1"
 
 [profile.release]
 opt-level = 3
