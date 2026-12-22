@@ -3,6 +3,7 @@ use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 const PRI_KEY_PATH: &str = "korak_pri_key.key";
 const PUB_KEY_PATH: &str = "korak_pub_key.pub";
 
+/// First item of the trible is pri_key, second is pub_key.
 #[inline]
 pub fn generate_keypair_bytes() -> ([u8; 32], [u8; 32]) {
     let mut csprng = rand::rng();
@@ -12,6 +13,7 @@ pub fn generate_keypair_bytes() -> ([u8; 32], [u8; 32]) {
     (pri_bytes, pub_bytes)
 }
 
+/// Returns a signture buffer to send alongside the data buffer.
 #[inline]
 pub fn sign_buffer(pri_key: &[u8; 32], buf: &[u8]) -> [u8; 64] {
     let signing_key = SigningKey::from_bytes(pri_key);
@@ -27,6 +29,7 @@ pub fn verify_buffer(pub_key: &[u8; 32], buf: &[u8], sig: &[u8; 64]) -> bool {
     verifying_key.verify(buf, &signature).is_ok()
 }
 
+/// First item of the trible is pri_key, second is pub_key.
 pub fn setup_private_key() -> ([u8; 32], [u8; 32]) {
     if let (Ok(raw_pri), Ok(raw_pub)) = (std::fs::read(PRI_KEY_PATH), std::fs::read(PUB_KEY_PATH)) {
         let pri_key: [u8; 32] = raw_pri.try_into().expect("Invalid private key length");
@@ -40,6 +43,7 @@ pub fn setup_private_key() -> ([u8; 32], [u8; 32]) {
     }
 }
 
+// Returns public key.
 pub fn setup_public_key() -> [u8; 32] {
     let raw_pub_key = std::fs::read(PUB_KEY_PATH).expect("Failed to read public key file");
     raw_pub_key.try_into().expect("Invalid public key length")
