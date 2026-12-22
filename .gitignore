@@ -34,6 +34,6 @@ target
 
 #/target
 
-*/.pub
-/.pub
-**/.pub
+*.pub
+.pub
+**.pub
